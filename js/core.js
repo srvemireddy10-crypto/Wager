@@ -119,6 +119,8 @@
     volume: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
     wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
     cards: '<rect x="2" y="6" width="13" height="16" rx="2"/><path d="M8 2h11a2 2 0 0 1 2 2v13"/>',
+    puzzle: '<path d="M10 3h4v2.5a1.5 1.5 0 0 0 3 0V3h2a2 2 0 0 1 2 2v4h-2.5a1.5 1.5 0 0 0 0 3H21v7a2 2 0 0 1-2 2h-4v-2.5a1.5 1.5 0 0 0-3 0V21H5a2 2 0 0 1-2-2v-5h2.5a1.5 1.5 0 0 0 0-3H3V5a2 2 0 0 1 2-2z"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
     type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
     grid3: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
     palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.9-4.5-8.4-10-8.4z"/>',
@@ -131,11 +133,27 @@
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 5h3.6l2.6 9.2L11.3 5h1.4l2.6 9.2L17.9 5h3.6l-4.6 14h-2.6L12 10.4 9.7 19H7.1z" fill="#101110"/></svg>`;
 
   /* ---------- Small components ---------- */
-  W.avatar = (name, size = 36, hue) => {
+  W.avatar = (name, size = 36, hue, url) => {
     const h = hue ?? W.hash(String(name)) % 360;
-    const ini = String(name).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
-    return `<span class="avatar" style="--s:${size}px;--h:${h}">${W.esc(ini)}</span>`;
+    const ini = String(name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
+    const span = `<span class="avatar" style="--s:${size}px;--h:${h}">${W.esc(ini)}</span>`;
+    if (url && /^https:\/\//.test(url)) {
+      return `<img class="avatar" style="--s:${size}px;--h:${h}" src="${W.esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy" data-fallback="${W.esc(ini)}">`;
+    }
+    return span;
   };
+  W.userAvatar = (u, size = 36) => (u ? W.avatar(u.username, size, u.avatar_hue, u.avatar_url) : W.avatar('?', size, 0));
+  // Replace broken profile images with initials
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img && img.tagName === 'IMG' && img.classList.contains('avatar') && img.dataset.fallback != null) {
+      const span = document.createElement('span');
+      span.className = 'avatar';
+      span.style.cssText = img.style.cssText;
+      span.textContent = img.dataset.fallback;
+      img.replaceWith(span);
+    }
+  }, true);
   W.pts = (n, cls = '') => `<span class="pts ${cls}"><span class="coin"></span>${W.fmt(n)}</span>`;
   W.delta = (n, suffix = '') => {
     const c = n > 0 ? 'delta-pos' : n < 0 ? 'delta-neg' : 'delta-zero';
@@ -150,8 +168,8 @@
   };
   W.tier = (rating) => {
     const tiers = [
-      [1300, 'Bronze', '#D4955E'], [1500, 'Silver', '#CFD6CF'], [1700, 'Gold', '#E2C77E'],
-      [1900, 'Platinum', '#7DD3C0'], [2200, 'Diamond', '#7FB8FF'], [Infinity, 'Elite', '#B6F34A'],
+      [1100, 'Bronze', '#D4955E'], [1300, 'Silver', '#CFD6CF'], [1500, 'Gold', '#E2C77E'],
+      [1700, 'Platinum', '#7DD3C0'], [1900, 'Diamond', '#7FB8FF'], [Infinity, 'Elite', '#B6F34A'],
     ];
     const t = tiers.find((x) => rating < x[0]);
     return { name: t[1], color: t[2] };
@@ -211,7 +229,7 @@
   /* ---------- Sound ---------- */
   let actx;
   W.beep = (f = 660, d = 0.08, type = 'sine', vol = 0.05) => {
-    if (W.Store && !W.Store.get().settings.sound) return;
+    if (W.Settings && !W.Settings.get().sound) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       const o = actx.createOscillator(), g = actx.createGain();

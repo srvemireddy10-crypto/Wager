@@ -1,53 +1,65 @@
-# WAGER — Skill-Based Gaming Platform (v1 prototype)
+# WAGER — Skill-Based Competition Platform
 
-A dark, premium competitive gaming platform where players challenge each other in skill-based mini-games, enter tournaments and climb leaderboards.
+Real accounts, a persistent database and real-time player-vs-player matches across five skill games. Competition uses **non-transferable virtual points with no monetary value**.
 
-**This version uses simulated competition points only.** There are no real-money deposits, wagers, withdrawals, payments or payouts.
+- **Frontend:** static HTML/CSS/vanilla JS (no build step), served by `server.js`
+- **Backend:** Supabase — Postgres + Row Level Security, Google OAuth, Realtime presence, Storage
+- **Trusted logic:** Postgres `SECURITY DEFINER` functions generate content, judge answers, compute scores and apply results
 
-## Run it
-
-No build step, no dependencies.
+**First-time setup:** see [SETUP.md](SETUP.md). It covers Supabase, Google Cloud OAuth, configuration and testing with two accounts.
 
 ```bash
-node server.js
+cp js/config.example.js js/config.js   # add your Supabase URL + anon key
+node server.js                          # http://localhost:5173
 ```
 
-Then open http://localhost:5173. You can also open `index.html` directly in a browser.
+## Features
 
-## What's included
-
-| Area | Details |
+| Area | What's real |
 | --- | --- |
-| Shell | Persistent sidebar (desktop), slide-out drawer + bottom tab bar (mobile), top bar with balance, daily bonus, notifications, settings and user menu, global search (`/` to focus) |
-| Home | Hero, live activity ticker, global stats, featured games, most popular, top players, active challenges, weekly competitions, recently added |
-| Game library | Search, six category filters, sort by popularity / recently added / players / difficulty / A–Z, difficulty filter, "playable now" toggle |
-| Playable games | Reaction Test, Memory Master, Mental Math, Typing Race, Pattern Recognition — all with Easy / Medium / Hard |
-| Match modes | Practice, ranked vs. a rating-matched opponent (stake escrow, Elo rating, XP), challenge, tournament attempt |
-| Quick Match | Pick a game (or random) and a stake → matchmaking → straight into a ranked match |
-| Challenges | Open marketplace (filter / sort / accept), create challenges (game, title, description, format, difficulty, entry, expiry, visibility), my challenges with cancel/refund. Formats: head-to-head, best of 3, open lobby, score target |
-| Tournaments | Live / upcoming / completed, registration with entry, limited attempts (best score counts), standings, prize split, live countdowns |
-| Leaderboards | Global rating plus per-game best scores; daily / weekly / all-time; podium; your row pinned |
-| Profile & history | Level/XP, tier, rating, KPIs, score trend chart, per-game stats, achievements, wallet transactions, filterable match history |
+| Accounts | Google sign-in via Supabase Auth, persistent sessions, profile created on first login (Google name + photo), editable username / picture upload / country, protected routes |
+| Games | Reaction Test, Memory Master, Mental Math, Typing Race, Pattern Recognition, Logic Puzzles, Knowledge Quiz — practice and PvP, server-generated content, server-side scoring |
+| Variety | Fresh content every round from banks + procedural generators; per-player history (`content_seen`) holds back what you've already seen; levels 1–5 from rating and recent scores; ranked opponents always get identical content |
+| Multiplayer | Matchmaking queue (closest rating), synchronized start, identical content for both players, live opponent presence/progress, disconnect → forfeit at deadline, verified results applied once |
+| Challenges | Create (game, title, description, difficulty, entry, expiry, public/private link), browse, accept once (race-safe), cancel with refund, active + completed views, escrowed virtual-point pots |
+| Stats | Overall and per-game Elo, W/L/D, win %, runs, average and best score, streaks, XP/levels, achievements, match history |
+| Leaderboards | Global, per game, weekly, monthly, country filter — real players only |
+| Dashboard | Online players, live matches, recently completed matches, most played games, top players, open challenges, with empty states when quiet |
 
-Chess, Geography Challenge, Precision Challenge and a few library extras are listed as "coming soon".
-
-## Structure
+## Project layout
 
 ```
-index.html          entry point
-css/styles.css      design system + all component styles
-js/core.js          utilities, icons, toasts, modals, sound
-js/data.js          game catalog, procedural game art, simulated players, challenges, tournaments
-js/store.js         player state persisted to localStorage
-js/games.js         the five game engines
-js/pages.js         home, library, leaderboards, profile, history, tournaments
-js/play.js          match flow (lobby → countdown → rounds → results), quick match, challenges
-js/app.js           shell, router, top bar, settings, onboarding
-server.js           tiny static dev server
+index.html                     entry point (loads supabase-js from CDN + js/config.js)
+css/styles.css                 design system
+js/core.js                     utilities, icons, toasts, modals, sound
+js/data.js                     static game catalog + artwork
+js/store.js                    per-device preferences (sound)
+js/api.js                      Supabase client, auth, RPC helpers, realtime presence, avatar upload
+js/games.js                    the five game clients (render server content, report inputs)
+js/pages.js                    home, library, leaderboards, profiles, history, gates
+js/play.js                     practice, PvP match screen, quick match, challenges
+js/app.js                      shell, router + auth guards, top bar, profile editor, onboarding
+js/config.example.js           template for js/config.js (git-ignored)
+supabase/migrations/*.sql      schema, game logic, API, RLS — run in order
+server.js                      zero-dependency static dev server
 ```
 
-Player data lives in the browser's localStorage (`wager.state.v1`). Use **Settings → Reset account** to start over.
+## Database tables
 
-## Before real money (future work)
+`users` · `games` · `matches` · `match_attempts` · `player_stats` · `challenges` · `achievements` · `notifications` · `point_transactions`, plus private tables in `wager_private` (`match_secrets`, `attempt_state`, `matchmaking_queue`, `rate_limits`, `content_seen`, and the content banks `typing_passages`, `typing_sentences`, `trivia`, `geo`, `elements`, `word_bank`).
 
-Real-money competition needs a backend and server-side authority for game results (anti-cheat), user accounts and KYC/age verification, licensed payment processing, and a legal review of skill-gaming rules for each jurisdiction. The current client-side scoring and simulated opponents are for prototyping only.
+## Content variety
+
+| Game | Where content comes from | Variety per round |
+| --- | --- | --- |
+| Reaction | Generated | Classic / color hunt / shape hunt; per-round targets, 0–3 decoys, random timing |
+| Memory | Generated | Digits, letters, colors, symbols, 3×3 or 4×4 spatial grid; shuffled layouts; new sequences |
+| Math | Generated | 7 difficulty tiers: arithmetic, ×/÷, percentages, fractions, powers, roots, missing numbers, multi-step |
+| Typing | 110 sentences + 10 passages + generated stories + word drills | Mode varies; recently typed sentences held back |
+| Pattern | Generated | 12 families incl. letters, sizes, rotation+color, primes, interleaved sequences, odd-one-out |
+| Logic | Generated | 11 families: ordering, calendar, directions, syllogisms, positions, clocks, codes, balances, odd word, number chains, rates |
+| Knowledge | 215 hand-written questions + countries/capitals/continents + chemical elements (~710 questions) | Max 3 per category; unseen questions first |
+
+## Still to build
+
+Tournaments, the seven "coming soon" games, private Realtime channels, push-based matchmaking, and a dedicated game server if Reaction Test timing must be fully server-authoritative. See *Known limitations* in [SETUP.md](SETUP.md).
