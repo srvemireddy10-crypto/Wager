@@ -24,6 +24,7 @@ Open **SQL Editor → New query**, then paste and run each file **in order**:
 4. `supabase/migrations/0004_wager_content.sql` — content banks (typing sentences, trivia, countries, elements, word lists), per-player content history, the Logic and Knowledge games
 5. `supabase/migrations/0005_wager_variety.sql` — level-aware generators for all seven games, anti-repetition, quiz scoring
 6. `supabase/migrations/0006_wager_reliability.sql` — public player numbers (#00042), player search, full points history, match-history filter/paging fixes
+7. `supabase/migrations/0007_wager_matchmaking.sql` — realtime match push, early forfeits, queue counts, client error log, indexes, and the `wager-sweep` pg_cron job (enable the pg_cron extension first)
 
 Each should finish with "Success. No rows returned". Supabase may warn that the script contains "destructive operations" — those are `drop … if exists` statements that replace older function versions; confirm to run.
 
