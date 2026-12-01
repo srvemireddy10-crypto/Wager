@@ -245,7 +245,7 @@
       title: 'All Games',
       html: `
         <div class="page-head"><div><span class="eyebrow">${icon('grid', 14)}Game library</span><h1 style="margin-top:8px">All games</h1><p>${W.PLAYABLE.length} games live with real multiplayer, ${W.GAMES.length - W.PLAYABLE.length} more in development. Every match is decided by skill alone.</p></div></div>
-        <div class="cat-tiles">${Object.entries(W.CATS).map(([k, c]) => `<button class="cat-tile" data-cat="${k}" style="--c:${c.color}">${icon(c.icon, 24)}<b>${k}</b><small>${counts[k]} games · ${c.blurb}</small></button>`).join('')}</div>
+        <div class="cat-tiles">${Object.entries(W.CATS).map(([k, c]) => `<button class="cat-tile" data-cat="${k}" style="--c:${c.color}">${icon(c.icon, 24)}<b>${k}</b><small>${counts[k]} game${counts[k] === 1 ? "" : "s"} · ${c.blurb}</small></button>`).join('')}</div>
         <div class="lib-tools">
           <label class="search">${icon('search', 18)}<input data-search placeholder="Search games…" value="${W.esc(st.q)}" aria-label="Search games"></label>
           <select class="select" data-sort aria-label="Sort"><option value="popular">Sort: Most played this week</option><option value="recent">Sort: Recently added</option><option value="diff">Sort: Difficulty</option><option value="az">Sort: A–Z</option></select>

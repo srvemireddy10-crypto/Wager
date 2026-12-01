@@ -816,13 +816,13 @@ p { margin: 0; }
   .side-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 }
 @media (max-width: 1100px) {
-  .hero { grid-template-columns: 1fr; padding: 44px 36px; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 44px 36px; }
   .hero-visual { min-height: 300px; }
   .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 960px) {
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; transform: translateX(-100%); transition: transform .3s var(--ease); box-shadow: 30px 0 60px rgba(0,0,0,.5); }
   body.nav-open .sidebar { transform: none; }
   .scrim { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -839,7 +839,7 @@ p { margin: 0; }
   .bottom-nav a.qm .bn-ic { width: 44px; height: 44px; margin-top: -22px; border-radius: 14px; background: var(--lime); color: #0d0f0c; display: grid; place-items: center; box-shadow: 0 10px 24px -8px rgba(182,243,74,.7); }
   .user-chip .u-text { display: none; }
   .user-chip { padding: 4px; }
-  .two-col { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: minmax(0, 1fr); }
   .podium { gap: 10px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -866,7 +866,7 @@ p { margin: 0; }
   .grid-games { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
   .stage-inner { padding: 16px; }
   .stage { min-height: 520px; }
-  .mode-cards, .form-row, .format-pick { grid-template-columns: 1fr; }
+  .mode-cards, .form-row, .format-pick { grid-template-columns: minmax(0, 1fr); }
   .qm-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mx-problem { font-size: 52px; }
   .ty-text { font-size: 17px; }
@@ -879,9 +879,9 @@ p { margin: 0; }
   .res-banner { font-size: 36px; }
   .res-score { font-size: 64px; }
   .cmp-row { grid-template-columns: 96px 1fr 48px; }
-  .podium { grid-template-columns: 1fr; }
+  .podium { grid-template-columns: minmax(0, 1fr); }
   .pod.p1 { order: -1; }
-  .footer { grid-template-columns: 1fr; }
+  .footer { grid-template-columns: minmax(0, 1fr); }
   .td-hero h1 { font-size: 28px; }
   .td-clock div { min-width: 54px; }
   .rt-title { font-size: 34px; }
@@ -981,7 +981,7 @@ a.notif:hover { background: rgba(255,255,255,.03); }
 .qz-opt:disabled { cursor: default; }
 .qz-feed { text-align: center; }
 @media (max-width: 640px) {
-  .qz-opts, .qz-opts.three { grid-template-columns: 1fr; }
+  .qz-opts, .qz-opts.three { grid-template-columns: minmax(0, 1fr); }
   .qz-prompt { font-size: 18px; }
   .qz-card { padding: 16px; }
   .mx-problem.long { font-size: 40px; }
@@ -1023,3 +1023,108 @@ a.notif:hover { background: rgba(255,255,255,.03); }
 .legal ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .legal b { color: var(--text); }
 @media (max-width: 640px) { .gcard-mm { flex-wrap: wrap; } .gcard-mm .btn { width: 100%; justify-content: center; } }
+
+/* =========================================================
+   Arena layer — visual identity refinements (UI UX Pro Max:
+   "Gaming Bold" type pairing, HUD-style accents, depth).
+   Keeps the WAGER lime/gold dark palette.
+   ========================================================= */
+:root {
+  --display: 'Chakra Petch', 'Inter', system-ui, sans-serif;
+  --hud: color-mix(in srgb, var(--lime) 70%, transparent);
+  --edge: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 42%);
+}
+
+/* Atmosphere: faint arena floor grid + light falloff, fixed behind content */
+body {
+  background:
+    radial-gradient(900px 520px at 78% -10%, rgba(182,243,74,.075), transparent 70%),
+    radial-gradient(700px 500px at -10% 110%, rgba(201,169,97,.06), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(120% 80% at 60% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(120% 80% at 60% 0%, #000 0%, transparent 70%);
+}
+.shell { position: relative; z-index: 1; }
+
+/* Headings: Chakra Petch reads best with neutral tracking */
+h1, h2, h3, h4 { letter-spacing: 0; }
+.page-head h1 { font-size: 34px; letter-spacing: -0.005em; }
+.hero h1 { letter-spacing: -0.01em; line-height: 1; }
+.brand-name { letter-spacing: .26em; }
+
+/* Surfaces: lit top edge for depth instead of flat fills */
+.card, .panel, .gcard, .cat-tile, .stat-card {
+  background-image: var(--edge);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+.gcard:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 22px 40px -22px color-mix(in srgb, var(--c) 55%, transparent); }
+
+/* HUD corner brackets — appear on hover/focus of interactive tiles */
+.gcard::after, .cat-tile::after {
+  content: ''; position: absolute; inset: 7px; pointer-events: none; z-index: 3;
+  --b: color-mix(in srgb, var(--c, var(--lime)) 85%, transparent);
+  background:
+    linear-gradient(var(--b), var(--b)) top left / 14px 2px,
+    linear-gradient(var(--b), var(--b)) top left / 2px 14px,
+    linear-gradient(var(--b), var(--b)) bottom right / 14px 2px,
+    linear-gradient(var(--b), var(--b)) bottom right / 2px 14px;
+  background-repeat: no-repeat;
+  border-radius: 10px;
+  opacity: 0; transform: scale(1.03);
+  transition: opacity .25s var(--ease), transform .3s var(--ease);
+}
+.gcard:hover::after, .gcard:focus-visible::after,
+.cat-tile:hover::after, .cat-tile:focus-visible::after, .cat-tile.on::after { opacity: 1; transform: none; }
+
+/* Eyebrow labels: tactical tick marks */
+.eyebrow::before {
+  content: ''; width: 10px; height: 10px; flex-shrink: 0;
+  background: linear-gradient(var(--lime), var(--lime)) left / 2px 100% no-repeat,
+              linear-gradient(var(--lime), var(--lime)) left top / 100% 2px no-repeat;
+  opacity: .9;
+}
+
+/* Primary actions: light sweep on hover */
+.btn-primary, .btn-gold { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after, .btn-gold::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn-primary:hover:not(:disabled)::after, .btn-gold:hover:not(:disabled)::after { transform: translateX(120%); transition: transform .7s var(--ease); }
+.btn-primary, .btn-gold, .btn-lg { letter-spacing: .03em; }
+
+/* Scoreboard numerals */
+.stat-card .s-val, .kpi b, .wallet b, .mono.big { font-family: var(--display); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.stat-card::before {
+  content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 2px; border-radius: 0 2px 2px 0;
+  background: linear-gradient(var(--lime), transparent);
+  opacity: .7;
+}
+.stat-card.gold::before { background: linear-gradient(var(--gold2), transparent); }
+
+/* Active nav: glowing rail */
+.nav a.active::before { box-shadow: 0 0 12px 1px rgba(182,243,74,.55); }
+
+/* Hero: scanline sheen over the grid (static, decorative) */
+.hero::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 4px);
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::after, .btn-gold::after { display: none; }
+  .gcard::after, .cat-tile::after { transform: none; }
+}
+@media (max-width: 520px) {
+  .hero-cta .btn { flex: 1 1 auto; padding: 0 18px; }
+}
