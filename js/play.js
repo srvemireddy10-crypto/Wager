@@ -79,18 +79,18 @@
   }
 
   /* ======================= PRACTICE PAGE (#/play/:game) ======================= */
-  P.play = (params) => {
+  P.play = (params, q = {}) => {
     const g = W.game(params.id);
     if (!g) return P.notFound();
     const col = W.CATS[g.cat].color;
     if (!g.playable) return comingSoon(g);
-    let mod = null, alive = true, difficulty = g.difficulty === 1 ? 1 : 2, stage, root;
+    let mod = null, alive = true, difficulty = [1, 2, 3].includes(+q.d) ? +q.d : g.difficulty === 1 ? 1 : 2, stage, root;
 
     const lobby = () => {
       stage.innerHTML = `<div class="stage-center"><div class="lobby">
         <div class="lobby-title"><span class="pill cat" style="--c:${col}">${icon(g.icon, 12)}${g.cat}</span><h2>${g.name}</h2><p>${g.desc}</p></div>
         <div class="mode-cards">
-          <button class="mode-card on" data-practice>${icon('refresh', 22)}<b>Practice</b><small>Solo run with freshly generated content. Server-verified score, counts toward your personal best.</small></button>
+          <button class="mode-card on" data-practice>${icon('refresh', 22)}<b>Practice</b><small>Risk-free solo run: no points, rating or win/loss record at stake. Personal bests still count.</small></button>
           <a class="mode-card" href="#/quick?game=${g.id}">${icon('swords', 22)}<b>Ranked match</b><small>Get matched with a real player. Same content for both. Rating on the line.</small></a>
         </div>
         <div class="field"><span class="label">Difficulty</span><div class="seg" data-diffseg>${[1, 2, 3].map((d) => `<button data-d="${d}" class="${difficulty === d ? 'on' : ''}">${W.diff(d)}</button>`).join('')}</div><small class="dim" style="display:block;margin-top:6px">Easy = levels 1–2 · Medium = 2–4 · Hard = 4–5. Within the band, the level follows your recent results.</small></div>
@@ -136,10 +136,10 @@
     return {
       title: g.name,
       html: `
-        <a class="back" href="#/games">${icon('arrowLeft', 15)}All games</a>
+        <a class="back" href="#/practice">${icon('arrowLeft', 15)}Practice</a>
         <div class="play-head" style="--c:${col}">
           <span class="ph-ic">${icon(g.icon, 26)}</span>
-          <div><h1>${g.name}</h1><div class="ph-meta">${W.catPill(g.cat)}${W.diff(g.difficulty)}<span>${icon('clock', 14)} ${g.duration}</span><span>${icon('shield', 14)} Server-verified</span></div></div>
+          <div><h1>${g.name}</h1><div class="ph-meta">${W.catPill(g.cat)}${W.diff(g.difficulty)}<span>${icon('clock', 14)} ${g.duration}</span><span>${icon('shield', 14)} Server-verified</span><span class="pill lime">${icon('target', 12)}Practice · no risk</span></div></div>
         </div>
         <div class="play-layout">
           <div class="stage" style="--c:${col}"><div class="stage-inner" data-stage></div></div>
@@ -149,6 +149,7 @@
         root = r; stage = r.querySelector('[data-stage]');
         lobby();
         fillSide(root, g);
+        if (q.go === '1') { history.replaceState(null, '', `#/play/${g.id}?d=${difficulty}`); start(); }
         stage.addEventListener('click', (e) => {
           const db = e.target.closest('[data-d]'); if (db) { difficulty = +db.dataset.d; return lobby(); }
           if (e.target.closest('[data-start]')) return start();

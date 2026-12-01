@@ -4,7 +4,7 @@
   const me = () => W.Auth.profile;
 
   const NAV = [
-    { group: 'Play', items: [['home', 'Home', 'home', '#/'], ['games', 'All Games', 'grid', '#/games'], ['quick', 'Quick Match', 'zap', '#/quick']] },
+    { group: 'Play', items: [['home', 'Home', 'home', '#/'], ['games', 'All Games', 'grid', '#/games'], ['practice', 'Practice', 'target', '#/practice'], ['quick', 'Quick Match', 'zap', '#/quick']] },
     { group: 'Compete', items: [['challenges', 'Challenges', 'swords', '#/challenges'], ['tournaments', 'Tournaments', 'trophy', '#/tournaments'], ['leaderboards', 'Leaderboards', 'chart', '#/leaderboards']] },
     { group: 'You', items: [['profile', 'My Profile', 'user', '#/profile'], ['history', 'Match History', 'history', '#/history']] },
   ];
@@ -98,7 +98,7 @@
       try { const r = page.mount(view.firstElementChild); if (r && r.catch) r.catch((e) => console.error(e)); } catch (e) { console.error(e); }
     }
     document.title = (page.title && page.title !== 'Home' ? page.title + ' · ' : '') + 'WAGER — Challenge Anyone. Prove Your Skill.';
-    const navKey = name === 'match' ? 'quick' : name === 'play' ? 'games' : name === 'challenge' ? 'challenges' : name === 'profile' && params.id && params.id !== (me() && me().id) ? 'leaderboards' : name;
+    const navKey = name === 'match' ? 'quick' : name === 'play' ? 'practice' : name === 'challenge' ? 'challenges' : name === 'profile' && params.id && params.id !== (me() && me().id) ? 'leaderboards' : name;
     W.$$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey));
     W.$$('[data-bnav]').forEach((a) => a.classList.toggle('active', a.dataset.bnav === navKey));
     window.scrollTo(0, 0);

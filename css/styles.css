@@ -1128,3 +1128,34 @@ h1, h2, h3, h4 { letter-spacing: 0; }
 @media (max-width: 520px) {
   .hero-cta .btn { flex: 1 1 auto; padding: 0 18px; }
 }
+
+/* ---------- Practice hub ---------- */
+.pr-safe-wrap { container-type: inline-size; }
+.pr-safe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; padding: 0; margin-bottom: 22px; overflow: hidden; background-color: var(--border); }
+.pr-safe > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 16px 18px; background: var(--card); }
+.pr-safe .pr-ic { grid-row: span 2; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--lime-dim); color: var(--lime); }
+.pr-safe .pr-ic.gold { background: var(--gold-dim); color: var(--gold2); }
+.pr-safe b { font-size: 14px; }
+@container (max-width: 880px) { .pr-safe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 480px) { .pr-safe { grid-template-columns: minmax(0, 1fr); } }
+.pr-safe small { color: var(--muted); font-size: 12px; }
+.pr-bar { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.pr-bar .seg button { min-height: 40px; }
+.pr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.pr-tile { position: relative; display: flex; flex-direction: column; background: var(--card); background-image: var(--edge); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: transform .3s var(--ease), border-color .3s; }
+.pr-tile:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.pr-art { aspect-ratio: 16 / 8; overflow: hidden; background: #141614; }
+.pr-art > svg { width: 100%; height: 100%; display: block; }
+.pr-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.pr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pr-dur { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+.pr-body h3 { font-size: 17px; }
+.pr-stat { display: flex; gap: 14px; font-size: 12px; font-weight: 600; color: var(--muted); min-height: 18px; margin-bottom: 4px; flex: 1; }
+.pr-stat span { display: inline-flex; align-items: center; gap: 5px; }
+.pr-body .btn { min-height: 40px; }
+.pr-foot { margin-top: 22px; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+@media (max-width: 560px) {
+  .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pr-body { padding: 12px; }
+  .pr-dur { display: none; }
+}

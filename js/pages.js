@@ -564,6 +564,72 @@
   ]);
 
   /* ======================= TOURNAMENTS (future phase) ======================= */
+  /* ---------- Practice hub (#/practice) — risk-free solo runs ---------- */
+  P.practice = () => {
+    const DKEY = 'wager.practiceDiff';
+    let diff = 2;
+    try { diff = [1, 2, 3].includes(+localStorage.getItem(DKEY)) ? +localStorage.getItem(DKEY) : 2; } catch (e) { /* storage optional */ }
+    let mine = {};
+    const signedIn = () => Boolean(W.Auth.signedIn && W.Auth.profile);
+    const games = W.GAMES.filter((g) => g.playable);
+    const bandText = { 1: 'Levels 1–2 · warm-up pace', 2: 'Levels 2–4 · match pace', 3: 'Levels 4–5 · tougher than most matches' };
+    const tile = (g) => {
+      const s = mine[g.id];
+      const stat = !signedIn() ? '<span class="dim">Sign in to save personal bests</span>'
+        : s && s.runs ? `<span>${icon('star', 12)}Best ${s.highest_score}</span><span>${icon('refresh', 12)}${s.runs} run${s.runs === 1 ? '' : 's'}</span>`
+        : '<span class="dim">No practice runs yet</span>';
+      return `<article class="pr-tile" style="--c:${W.CATS[g.cat].color}">
+        <div class="pr-art">${W.art(g, { key: 'pr' })}</div>
+        <div class="pr-body">
+          <div class="pr-top">${W.catPill(g.cat)}<span class="dim pr-dur">${icon('clock', 12)}${g.duration}</span></div>
+          <h3>${g.name}</h3>
+          <div class="pr-stat" data-prstat="${g.id}">${stat}</div>
+          <button class="btn btn-primary btn-sm btn-block" data-go="${g.id}" aria-label="Practice ${W.esc(g.name)}">${icon('play', 13)}Practice</button>
+        </div>
+      </article>`;
+    };
+    const renderTiles = (root) => { root.querySelector('[data-prgrid]').innerHTML = games.map(tile).join(''); };
+    const renderDiff = (root) => {
+      root.querySelectorAll('[data-pd]').forEach((b) => { b.classList.toggle('on', +b.dataset.pd === diff); b.setAttribute('aria-pressed', String(+b.dataset.pd === diff)); });
+      root.querySelector('[data-pdnote]').textContent = bandText[diff];
+    };
+    return {
+      title: 'Practice',
+      html: `
+        <div class="page-head"><div><span class="eyebrow">${icon('target', 14)}Practice arena</span><h1 style="margin-top:8px">Practice</h1>
+          <p>Warm up, learn the games and chase personal bests. Nothing is on the line here.</p></div></div>
+        <div class="pr-safe-wrap"><div class="pr-safe card">
+          <div><span class="pr-ic">${icon('shield', 18)}</span><b>No points at stake</b><small>Your balance never changes</small></div>
+          <div><span class="pr-ic">${icon('chart', 18)}</span><b>Rating untouched</b><small>No rating gained or lost</small></div>
+          <div><span class="pr-ic">${icon('swords', 18)}</span><b>Record stays clean</b><small>Not counted as wins or losses</small></div>
+          <div><span class="pr-ic gold">${icon('star', 18)}</span><b>Progress still counts</b><small>Personal bests and XP are saved</small></div>
+        </div></div>
+        <div class="pr-bar">
+          <div class="field" style="margin:0"><span class="label">Difficulty</span>
+            <div class="seg" role="group" aria-label="Practice difficulty">${[1, 2, 3].map((d) => `<button data-pd="${d}">${W.diff(d)}</button>`).join('')}</div></div>
+          <small class="dim" data-pdnote></small>
+        </div>
+        <div class="pr-grid" data-prgrid></div>
+        <p class="dim pr-foot">${icon('zap', 13)}Ready for the real thing? <a class="lime" href="#/quick">Find a ranked match</a></p>`,
+      async mount(root) {
+        renderDiff(root); renderTiles(root);
+        root.addEventListener('click', (e) => {
+          const d = e.target.closest('[data-pd]');
+          if (d) { diff = +d.dataset.pd; try { localStorage.setItem(DKEY, String(diff)); } catch (er) { /* optional */ } return renderDiff(root); }
+          const go = e.target.closest('[data-go]');
+          if (go) location.hash = `#/play/${go.dataset.go}?d=${diff}&go=1`;
+        });
+        if (!signedIn()) return;
+        try {
+          const prof = await W.rpc('get_profile', { p_user: null });
+          if (!W.alive(root)) return;
+          mine = {}; (prof.stats || []).forEach((s) => (mine[s.game_id] = s));
+          renderTiles(root);
+        } catch (e) { /* stats are optional on this page */ }
+      },
+    };
+  };
+
   P.tournaments = () => ({
     title: 'Tournaments',
     html: `
